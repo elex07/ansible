@@ -1,0 +1,16 @@
+playbooks/patching/rhel_dnf_reboot_window.yml|Create An Ansible playbook performing controlled DNF package updates and conditional reboots with pre/post checks
+playbooks/web_proxy/nginx_reverse_proxy_tls.yml|Create An Ansible playbook deploying Nginx as a TLS reverse proxy with upstream health checks and log rotation
+playbooks/monitoring/node_exporter_agent.yml|Create An Ansible playbook installing and configuring Prometheus Node Exporter as a systemd service
+playbooks/containers/docker_engine_setup.yml|Create An Ansible playbook provisioning Docker Engine, daemon config, and user group permissions on Linux hosts
+roles/common_base/tasks/main.yml|Create A common base Ansible role setting timezone, NTP chrony, EPEL/base tools, and baseline users
+roles/firewalld_rules/tasks/main.yml|Create An Ansible role managing firewalld zones, allowed service ports, and rich rules idempotently
+roles/logrotate_app/tasks/main.yml|Create An Ansible role configuring custom logrotate policies and post-rotate service reloads for app logs
+roles/sudoers_ops/tasks/main.yml|Create An Ansible role deploying validated sudoers drop-in rules for operations and deployment groups
+roles/cron_housekeeping/tasks/main.yml|Create An Ansible role managing scheduled cron/systemd timer cleanup jobs for old logs and temp artifacts
+inventories/staging/hosts.ini|Create A structured staging inventory file grouping web, app, db, and monitoring hosts with group variables
+inventories/production/group_vars/all.yml|Create Production group variables defining common paths, service ports, retry settings, and environment tags
+playbooks/backups/rsync_snapshot_archive.yml|Create An Ansible playbook configuring automated rsync snapshot backups and retention pruning across target hosts
+playbooks/diagnostics/host_health_report.yml|Create An Ansible playbook gathering CPU, memory, disk, and service status facts into a structured summary report
+playbooks/users/ssh_authorized_keys_sync.yml|Create An Ansible playbook synchronizing authorized SSH public keys and revoking stale keys across servers
+ansible.cfg|Create A baseline ansible.cfg tuning SSH pipelining, timeouts, fact caching, inventory path, and retry behavior
+pipelines/security/sonar_scanner_dependency_check.groovy|Create A Jenkins declarative pipeline orchestrating static code analysis and software composition vulnerability scanning

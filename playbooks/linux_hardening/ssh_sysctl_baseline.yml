@@ -1,0 +1,95 @@
+---
+- name: Linux Security Hardening Baseline (SSH and Sysctl)
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    ssh_port: 22
+    ssh_permit_root_login: "no"
+    ssh_password_authentication: "no"
+    ssh_max_auth_retries: 3
+
+  tasks:
+    - name: Ensure SSH daemon configuration directory exists
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Apply secure SSH baseline configurations
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-hardening.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          # Ansible Managed: Linux Hardening Baseline
+          Port {{ ssh_port }}
+          PermitRootLogin {{ ssh_permit_root_login }}
+          PasswordAuthentication {{ ssh_password_authentication }}
+          PubkeyAuthentication yes
+          MaxAuthTries {{ ssh_max_auth_retries }}
+          X11Forwarding no
+          AllowTcpForwarding no
+          AllowAgentForwarding no
+          ClientAliveInterval 300
+          ClientAliveCountMax 2
+          LogLevel VERBOSE
+      notify: Restart sshd
+      tags:
+        - ssh
+        - hardening
+
+    - name: Validate SSH configuration syntax
+      ansible.builtin.command: sshd -t
+      changed_when: false
+      tags:
+        - ssh
+        - validation
+
+    - name: Apply secure kernel sysctl baseline parameters
+      ansible.posix.sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.val }}"
+        state: present
+        reload: true
+      loop:
+        # Network / IP Spoofing & Source Routing
+        - { key: 'net.ipv4.conf.all.rp_filter', val: '1' }
+        - { key: 'net.ipv4.conf.default.rp_filter', val: '1' }
+        - { key: 'net.ipv4.conf.all.accept_source_route', val: '0' }
+        - { key: 'net.ipv4.conf.default.accept_source_route', val: '0' }
+        - { key: 'net.ipv4.conf.all.accept_redirects', val: '0' }
+        - { key: 'net.ipv4.conf.default.accept_redirects', val: '0' }
+        - { key: 'net.ipv4.conf.all.secure_redirects', val: '0' }
+        - { key: 'net.ipv4.conf.default.secure_redirects', val: '0' }
+        - { key: 'net.ipv4.conf.all.send_redirects', val: '0' }
+        - { key: 'net.ipv4.conf.default.send_redirects', val: '0' }
+        
+        # TCP SYN Cookies & Hardening
+        - { key: 'net.ipv4.tcp_syncookies', val: '1' }
+        - { key: 'net.ipv4.tcp_rfc1337', val: '1' }
+
+        # IPv6 Hardening (Disable if IPv6 is not in use, otherwise strict settings)
+        - { key: 'net.ipv6.conf.all.accept_redirects', val: '0' }
+        - { key: 'net.ipv6.conf.default.accept_redirects', val: '0' }
+        - { key: 'net.ipv6.conf.all.accept_source_route', val: '0' }
+        - { key: 'net.ipv6.conf.default.accept_source_route', val: '0' }
+
+        # Kernel Memory & Core Dumps
+        - { key: 'fs.suid_dumpable', val: '0' }
+        - { key: 'kernel.randomize_va_space', val: '2' }
+      tags:
+        - sysctl
+        - hardening
+
+  handlers:
+    - name: Restart sshd
+      ansible.builtin.service:
+        name: "{{ 'sshd' if ansible_os_family == 'RedHat' else 'ssh' }}"
+        state: restarted
+        enabled: true
+      listen: Restart sshd
